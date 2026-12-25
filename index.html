@@ -74,6 +74,12 @@ $("f").onsubmit=async e=>{e.preventDefault();$("ok").disabled=true;$("dit").text
  try{const k=await ouvrir($("mot").value);await range("readwrite",s=>s.put(k,"k")).catch(()=>{});await lancer(k)}catch(x){if($("dit")){$("dit").textContent=DIT[x.message]||DIT.reseau;$("ok").disabled=false}else throw x}};
 (async()=>{let k;try{k=await range("readonly",s=>s.get("k"))}catch(e){}
  if(!k)return porte();try{await lancer(k)}catch(e){if(!$("clef"))throw e;porte(DIT[e.message]||DIT.reseau)}})();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+// Nouvelle version : vérifiée à chaque retour dans l'application, affichée tout de suite si aucune activité n'est en cours
+if("serviceWorker" in navigator){const sw=navigator.serviceWorker,avant=!!sw.controller;let neuve=false,reg;
+ const maj=()=>{if(neuve&&(!window.MOSA||window.MOSA.libre?.())&&!$("mot")?.value){neuve=false;location.reload()}};
+ sw.register("sw.js",{updateViaCache:"none"}).then(r=>{reg=r}).catch(()=>{});
+ sw.addEventListener("controllerchange",()=>{neuve=avant;maj()});
+ setInterval(maj,2000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg?.update().catch(()=>{})})}
 }
 </script></body></html>
