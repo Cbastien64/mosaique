@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mosaïque</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<meta name="apple-mobile-web-app-title" content="Mosaïque">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11121b">
+<link rel="stylesheet" href="polices.css">
+<style id="coque">
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:light-dark(#fff,#11121b);color:light-dark(#14152a,#f3f3f8);font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif}
+#clef{max-width:480px;margin:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 32px;display:grid;gap:18px}
+#clef svg{display:block;width:100%;border-radius:12px}
+#clef h1{font:700 38px/1.05 "Familjen Grotesk",sans-serif;margin:0}
+#clef p{margin:0}
+#clef form{display:grid;gap:12px}
+#clef label{font-weight:600}
+#clef input[type=password],#clef input[type=text]{font:inherit;width:100%;min-height:52px;padding:10px 14px;border:1.5px solid light-dark(#14152a,#f3f3f8);border-radius:10px;background:transparent;color:inherit}
+#clef button{font:600 17px/1.2 "Instrument Sans",system-ui,sans-serif;min-height:52px;border:0;border-radius:10px;background:#2440e0;color:#fff;cursor:pointer}
+#clef button:disabled{opacity:.6}
+#clef .voir{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
+#clef .voir input{width:22px;height:22px;accent-color:#2440e0}
+#clef :focus-visible{outline:3px solid #ff6a55;outline-offset:2px}
+#clef #dit:empty{display:none}
+#clef #dit{font-weight:600}
+#clef .pose{background:#ffc933;color:#14152a;border-radius:12px;padding:16px 18px}
+#clef .pose ol{margin:8px 0 0;padding-left:20px}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="clef" hidden>
+<svg viewBox="0 0 240 80" aria-hidden="true"><path fill="#2440e0" d="M0 0h40v40H0z"/><path fill="#ffc933" d="M0 0h40a40 40 0 0 1-40 40z"/><path fill="#ff6a55" d="M40 0h40v40H40z"/><circle cx="60" cy="20" r="13" fill="#14152a"/><path fill="#16b8a8" d="M80 0h40v40H80z"/><path fill="#fff" d="M80 40a20 20 0 0 1 40 0z"/><path fill="#ffc933" d="M120 0h40v40h-40z"/><path fill="#2440e0" d="M120 0h40l-40 40z"/><path fill="#a5cd39" d="M160 0h40v40h-40z"/><path fill="#14152a" d="M180 0h20v40h-20z"/><path fill="#ff6a55" d="M200 0h40v40h-40z"/><path fill="#fff" d="M240 0a40 40 0 0 1-40 40z"/><path fill="#a5cd39" d="M0 40h40v40H0z"/><circle cx="20" cy="60" r="13" fill="#2440e0"/><path fill="#ffc933" d="M40 40h40v40H40z"/><path fill="#ff6a55" d="M40 80a40 40 0 0 1 40-40v40z"/><path fill="#14152a" d="M80 40h40v40H80z"/><path fill="#16b8a8" d="M80 40h40L80 80z"/><path fill="#ff6a55" d="M120 40h40v40h-40z"/><path fill="#ffc933" d="M120 80a20 20 0 0 1 40 0z"/><path fill="#2440e0" d="M160 40h40v40h-40z"/><path fill="#fff" d="M160 40h40a40 40 0 0 1-40 40z"/><path fill="#16b8a8" d="M200 40h40v40h-40z"/><circle cx="220" cy="60" r="13" fill="#ffc933"/></svg>
+<h1>Mosaïque</h1>
+<div class="pose" id="pose" hidden><b>Installer l'icône sur votre iPhone</b><ol><li>Touchez le bouton Partager de Safari.</li><li>Choisissez « Sur l'écran d'accueil », puis « Ajouter ».</li><li>Ouvrez Mosaïque depuis sa nouvelle icône et saisissez votre phrase secrète là-bas.</li></ol></div>
+<form id="f"><input type="text" name="username" autocomplete="username" value="Mosaïque" hidden>
+<label for="mot">Votre phrase secrète</label>
+<input id="mot" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<label class="voir"><input type="checkbox" id="voir"> Afficher la phrase</label>
+<button id="ok">Ouvrir Mosaïque</button>
+<p id="dit" role="status"></p>
+<p>Elle est demandée une seule fois sur cet appareil. Sans elle, vos notes restent illisibles.</p></form>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),enc=new TextEncoder();
+// La clé du contenu reste sur l'appareil, dans une forme que la page peut utiliser mais pas recopier
+const base=()=>new Promise((ok,ko)=>{const r=indexedDB.open("mosaique",1);r.onupgradeneeded=()=>r.result.createObjectStore("c");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const range=async(mode,f)=>{const db=await base();return new Promise((ok,ko)=>{const t=db.transaction("c",mode),r=f(t.objectStore("c"));t.oncomplete=()=>{db.close();ok(r.result)};t.onerror=()=>ko(t.error)})};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt());
+const net=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z]+/g," ").trim();
+const lire=async(url,k)=>{const r=await fetch(url);if(!r.ok)throw Error("reseau");const b=await r.arrayBuffer();let d;try{d=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12))}catch(e){throw Error("cle")}
+ return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("gzip"))).text()};
+const ouvrir=async phrase=>{const c=await(await fetch("serrure.json")).json(),m=await crypto.subtle.importKey("raw",enc.encode(net(phrase)),"PBKDF2",false,["deriveKey"]);
+ const w=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(c.sel),iterations:c.tours},m,{name:"AES-GCM",length:256},false,["decrypt"]);
+ let k;try{k=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(c.iv)},w,b64(c.cle))}catch(e){throw Error("cle")}
+ return crypto.subtle.importKey("raw",k,"AES-GCM",false,["decrypt"])};
+const lancer=async k=>{const t=await lire("app.enc",k),d=new DOMParser().parseFromString(t,"text/html");
+ window.MOSA={note:n=>lire("notes/"+n+".enc",k).then(JSON.parse),depart:await lire("depart.enc",k).then(JSON.parse)};
+ const code=d.querySelector("body script:last-of-type").textContent;d.querySelectorAll("script").forEach(s=>s.remove());
+ $("coque").remove();document.head.append(...d.head.querySelectorAll("style"));document.body.replaceChildren(...d.body.childNodes);
+ const s=document.createElement("script");s.textContent=code;document.body.append(s);navigator.storage?.persist?.().catch(()=>{})};
+const DIT={cle:"Cette phrase ne correspond pas. Vérifiez chaque mot, sans vous soucier des accents ni des majuscules.",reseau:"Le contenu n'a pas pu être chargé. Vérifiez votre connexion, puis réessayez."};
+const porte=m=>{const ios=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;$("pose").hidden=!ios||navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;$("clef").hidden=false;$("dit").textContent=m||""};
+$("voir").onchange=e=>{$("mot").type=e.target.checked?"text":"password"};
+$("f").onsubmit=async e=>{e.preventDefault();$("ok").disabled=true;$("dit").textContent="Ouverture…";
+ try{const k=await ouvrir($("mot").value);await range("readwrite",s=>s.put(k,"k")).catch(()=>{});await lancer(k)}catch(x){if($("dit")){$("dit").textContent=DIT[x.message]||DIT.reseau;$("ok").disabled=false}else throw x}};
+(async()=>{let k;try{k=await range("readonly",s=>s.get("k"))}catch(e){}
+ if(!k)return porte();try{await lancer(k)}catch(e){if(!$("clef"))throw e;porte(DIT[e.message]||DIT.reseau)}})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script></body></html>
